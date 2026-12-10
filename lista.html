@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        Lista
+    </title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="style_lista.css">
+</head>
+    <body>
+        <main>
+            <section class="lista">
+                <img src="Assets/background_site.png" id="back_page">
+
+                <nav>
+                    <ul>
+                        <li><a href="design_base.html">home</a></li>
+                        <li><a href="design_base.html#tutorial">Tutorial</a></li>
+                        <li><a href="lista.html" target="_blank">Lista</a></li>
+                        <li><a href="formulario.html" target="_blank">Explorar</a></li>
+                    </ul>
+                </nav>
+
+                <div class="titulo_lista">
+                    <header>
+                        <h1>Minhas obras</h1>
+                    </header>
+                </div>
+
+                <section class="filtros"></section>
+
+                    <div class="busca">
+                        <label for="pesquisa"> Pesquisar obra </label>
+                        <input type="search"id="pesquisa" placeholder="Digite o nome de um anime ou mangá...">
+                    </div>
+
+                    <div class="filtro">
+                        <label for="status"> Status </label>
+                        <select id="status">
+                            <option value="todos">Todos</option>
+                            <option value="planejado">Na lista</option>
+                            <option value="andamento">Maratonando</option>
+                            <option value="concluido">Finalizado</option>
+                        </select>
+                    </div>
+
+                    <div class="filtro">
+                        <label for="tipo">Tipo</label>
+                        <select id="tipo">
+                            <option value="todos">Todos</option>
+                            <option value="anime">Anime</option>
+                            <option value="manga">Mangá</option>
+                    </select>
+                    </div>
+                </section>
+
+                <section class="obras" id="obras"></section> <!-- JavaScript -->
+
+                <div class="lista_vazia" hidden>
+                    <h2>Nenhuma obra encontrada</h2>
+                    <p>Adicione um anime ou mangá para começar sua lista.</p>
+                </div>
+
+            </section>
+        </main>
+        <script src="script_lista.js"></script>
+    </body>
+</html>
