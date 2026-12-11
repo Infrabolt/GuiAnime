@@ -1,0 +1,412 @@
+@import url(https://db.onlinewebfonts.com/c/d2c52a64cb362f280d891dd4980160e5?family=Edo);
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    width: 100%;
+    min-height: 100vh;
+    background-color: black;
+    font-family: 'Poppins', sans-serif;
+    color: white;
+}
+
+.detalhes {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    padding: 35px 5%;
+    isolation: isolate;
+    background-color: black;
+}
+
+#back_page {
+    position: absolute;
+    width: 95%;
+    height: 105%;
+    background-size: cover;
+    object-position: center;
+    z-index: -1;
+}
+
+.voltar {
+    margin-bottom: 40px;
+    font-family: edo;
+}
+.voltar a {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.voltar a:hover {
+    color: #F44343;
+}
+
+.info_obra {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid #444;
+}
+
+.Capa {
+    width: 110px;
+    height: 150px;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.Capa img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.dados_obra {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dados_obra h1 {
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.dados_obra p {
+    font-size: 14px;
+}
+
+.status {
+    width: fit-content;
+    padding: 4px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+    background-color: #222;
+    color: #F44343;
+}
+
+.sinopse {
+    padding: 22px;
+    border-bottom: 1px solid #444;
+}
+
+.sinopse h2 {
+    font-size: 16px;
+    margin-bottom: 12px;
+}
+
+.sinopse p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #ddd;
+}
+
+.temporadas {
+    padding-top: 22px;
+}
+
+.temporadas h2 {
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+.botoes_temp {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+}
+
+.botoes_temp button {
+    flex: 1;
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid #444;
+    border-radius: 25px;
+    background-color: transparent;
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.botoes_temp button:hover {
+    border-color: #F44343;
+}
+
+.botoes_temp button.ativo {
+    background-color: #F44343;
+    border-color: #F44343;
+}
+
+
+.episodios {
+    padding-top: 15px;
+}
+
+.episodios h2 {
+    font-size: 16px;
+    margin-bottom: 12px;
+}
+
+.lista_ep {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.seta {
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    border: 1px solid #444;
+    border-radius: 50%;
+    background-color: transparent;
+    color: white;
+    font-size: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.seta:hover {
+    background-color: #333;
+    border-color: #F44343;
+}
+
+.botoes_ep {
+    display: flex;
+    flex: 1;
+    gap: 5px;
+    overflow: hidden;
+}
+
+.botoes_ep button {
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    border: 1px solid #444;
+    border-radius: 25px;
+    background-color: transparent;
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.botoes_ep button:hover {
+    border-color: #F44343;
+}
+
+.botoes_ep button.ativo {
+    background-color: #F44343;
+    border-color: #F44343;
+    color: white;
+}
+.botoes_ep button.selecionado {
+    background-color: #e50914;
+    color: white;
+    border-color: #e50914;
+}
+
+#contador_ep {
+    margin-top: 12px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: #aaa;
+}
+
+#salvar-progresso {
+    width: 100%;
+    height: 43px;
+    border: none;
+    border-radius: 9px;
+    background-color: #F44343;
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#salvar-progresso:hover {
+    background-color: #D52F38;
+}
+
+.adicionar {
+    margin-top: 20px;
+}
+
+#adicionar-lista {
+    width: 100%;
+    height: 45px;
+    border: 1px solid #F44343;
+    border-radius: 9px;
+    background-color: transparent;
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#adicionar-lista:hover {
+    background-color: #F44343;
+}
+
+#popup {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background-color: rgba(0, 0, 0, 0.75);
+}
+
+#popup[hidden] {
+    display: none;
+}
+
+#popup > .popup {
+    width: 100%;
+    max-width: 380px;
+    padding: 30px 25px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 13px;
+    background-color: #171717;
+    border: 1px solid #444;
+    border-radius: 15px;
+    text-align: center;
+    animation: aparecer 0.3s ease;
+}
+.icon {
+    width: 55px;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: #F44343;
+    color: white;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+#popup_titulo {
+    font-size: 19px;
+    font-family: edo;
+}
+
+#popup_mensagem {
+    font-size: 13px;
+    color: #ccc;
+    line-height: 1.6;
+}
+
+#fechar_popup {
+    width: 100%;
+    height: 40px;
+    margin-top: 8px;
+    border: none;
+    border-radius: 8px;
+    background-color: #F44343;
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#fechar_popup:hover {
+    background-color: #D52F38;
+}
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@media (max-width: 600px) {
+
+    .detalhes {
+        padding: 25px 4%;
+    }
+
+    .Capa {
+        width: 95px;
+        min-width: 95px;
+        height: 135px;
+    }
+
+    .dados_obra h1 {
+        font-size: 17px;
+    }
+
+    .dados_obra p {
+        font-size: 12px;
+    }
+
+    .sinopse p {
+        font-size: 12px;
+    }
+
+    .botoes_temp {
+        flex-wrap: wrap;
+    }
+
+    .botoes_temp button {
+        font-size: 11px;
+    }
+
+    .botoes_ep {
+        gap: 4px;
+    }
+
+    .botoes_ep button {
+        height: 38px;
+        font-size: 11px;
+    }
+
+    .lista_ep {
+        gap: 5px;
+    }
+
+    .seta {
+        width: 24px;
+        min-width: 24px;
+        height: 24px;
+    }
+
+}

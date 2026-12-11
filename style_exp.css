@@ -1,0 +1,355 @@
+@import url(https://db.onlinewebfonts.com/c/d2c52a64cb362f280d891dd4980160e5?family=Edo);
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+@import url(https://db.onlinewebfonts.com/c/f793a2c530106da61b2ded9010e1fb57?family=Edo+SZ);
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+html, body {
+    width: 100%;
+    min-height: 100%;
+    background-color: black;
+}
+
+body {
+    font-family: Poppins, sans-serif;
+}
+
+main {
+    width: 100%;
+    height: 100vh;
+}
+
+.explorar {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    isolation: isolate;
+    padding-bottom: 50px;
+}
+
+#back_page {
+    position: absolute;
+    width: 100%;
+    height: 115%;
+    background-size: cover;
+    object-fit: cover;
+    object-position: center;
+    z-index: -1;
+    pointer-events: none;
+}
+
+nav {
+    position: absolute;
+    top: 0;
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    padding: 30px 200px 0 0;
+    box-sizing: border-box;
+}
+
+nav ul {
+    display: flex;
+    gap: 80px;
+    list-style: none;
+    font-family: Edo, sans-serif;
+    font-size: 20px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+}
+
+nav a:hover {
+    color: #A9343B;
+}
+
+.titulo_exp {
+    width: 80%;
+    max-width: 1200px;
+    margin: auto;
+    padding-top: 145px;
+    margin-bottom: 30px;
+}
+
+.titulo_exp h1 {
+    font-family: "Edo SZ", Edo, sans-serif;
+    font-size: 35px;
+    color: black;
+}
+
+.filtros {
+    display: none;
+}
+
+.busca {
+    width: 100%;
+    margin-top: 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.busca label {
+    font-family: Poppins, sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    color: #171512;
+}
+
+.busca input {
+    width: 100%;
+    height: 42px;
+    padding: 12px;
+    background-color: #F0E9DC;
+    border: 1px solid #A69D8D;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+}
+
+.busca input:focus {
+    border: 2px solid #A9343B;
+}
+
+.botoes {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.botao {
+    min-width: 110px;
+    padding: 11px 22px;
+    background-color: #171512;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: Poppins, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.botao:hover {
+    background-color: #5A2529;
+}
+
+.botao.ativo {
+    background-color: #A9343B;
+    color: white;
+}
+
+.obras {
+    position: relative;
+    width: 85%;
+    max-width: 1400px;
+    justify-self: center;
+    margin-top: 0%;
+    margin-top: -400px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.card-obra {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    background-color: #F0E9DC;
+    border: 1px solid #B8AE9D;
+    border-radius: 9px;
+    color: #171512;
+    text-decoration: none;
+    transition: transform 0.3s;
+}
+
+.card-obra:hover {
+    transform: translateY(-5px);
+}
+
+.card-obra img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+}
+
+.informacoes {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+}
+
+.informacoes h2 {
+    font-family: poppins;
+    font-size: 15px;
+    line-height: 1.4;
+}
+
+.informacoes p {
+    font-family: poppins;
+    font-size: 12px;
+    color: #625B50;
+}
+
+.tipo-obra {
+    font-weight: bold;
+}
+
+.paginacao {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 15px;
+    box-sizing: border-box;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.paginacao button {
+    width: 42px;
+    height: 42px;
+    margin-top: 150px;
+    background-color: #A9343B;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    font-size: 25px;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: 0.3s;
+}
+
+.paginacao button:hover:not(:disabled) {
+    background-color: #171512;
+    transform: scale(1.1);
+}
+
+.paginacao button:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.paginacao span {
+    display: none;
+}
+
+.paginacao[hidden] {
+    display: none;
+}
+
+
+.lista_vazia {
+    width: 90%;
+    margin: 40px auto;
+    text-align: center;
+    font-family: poppins;
+    color: #171512;
+}
+
+.lista_vazia h2 {
+    margin-bottom: 10px;
+    font-size: 22px;
+}
+
+.lista_vazia p {
+    font-size: 14px;
+}
+
+.lista_vazia[hidden] {
+    display: none;
+}
+
+@media (max-width: 1000px) {
+
+    .obras {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    nav {
+        padding-right: 80px;
+    }
+
+    nav ul {
+        gap: 45px;
+    }
+}
+
+@media (max-width: 900px) {
+
+    .obras {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .titulo_exp {
+        width: 85%;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .obras {
+        width: 90%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    nav {
+        justify-content: center;
+        padding-right: 0;
+    }
+
+    nav ul {
+        gap: 20px;
+        font-size: 14px;
+    }
+
+    .titulo_exp {
+        width: 90%;
+        padding-top: 110px;
+    }
+
+    .titulo_exp h1 {
+        font-size: 27px;
+    }
+
+    .busca {
+        width: 100%;
+    }
+
+    .botao {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .informacoes {
+        padding: 8px;
+    }
+
+    .informacoes h2 {
+        font-size: 13px;
+    }
+
+    .paginacao {
+        gap: 15px;
+    }
+}
+
+
+

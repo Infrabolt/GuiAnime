@@ -1,215 +1,153 @@
-console.log("JavaScript conectado com sucesso!");
 
-const obras = [
-    {
-        anilistId: 16498,
-        titulo: "Shingeki no Kyojin",
-        tipo: "anime",
-        genero: "Ação, Drama",
-        capa: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/b16498.jpg",
-        assistidos: 25,
-        total: 25
-    },
-    {
-        anilistId: 101922,
-        titulo: "Kimetsu no Yaiba",
-        tipo: "anime",
-        genero: "Ação, Fantasia",
-        capa: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/b101922.jpg",
-        assistidos: 12,
-        total: 26
-    },
-    {
-        anilistId: 113415,
-        titulo: "Jujutsu Kaisen",
-        tipo: "anime",
-        genero: "Ação, Sobrenatural",
-        capa: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/b113415.jpg",
-        assistidos: 0,
-        total: 24
-    },
-    {
-        anilistId: 30002,
-        titulo: "Berserk",
-        tipo: "manga",
-        genero: "Ação, Fantasia",
-        capa: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/b30002.jpg",
-        assistidos: 0,
-        total: 0
-    },
-    {
-        anilistId: 30013,
-        titulo: "One Piece",
-        tipo: "manga",
-        genero: "Aventura, Fantasia",
-        capa: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/b30013.jpg",
-        assistidos: 50,
-        total: 100
-    }
-];
-
-
-// ELEMENTOS DO HTML
-
-const areaObras = document.getElementById("obras");
+const CHAVE_STORAGE = "gaido_obras";
+const containerObras = document.getElementById("obras");
 const campoPesquisa = document.getElementById("pesquisa");
 const filtroStatus = document.getElementById("status");
 const filtroTipo = document.getElementById("tipo");
 const mensagemVazia = document.querySelector(".lista_vazia");
 
+function buscarObras() {
+    const obrasSalvas = localStorage.getItem(CHAVE_STORAGE);
+    return obrasSalvas ? JSON.parse(obrasSalvas) : [];
+}
 
-// IDENTIFICAR O STATUS DA OBRA
-
-function identificarStatus(obra) {
-
-    if (obra.assistidos === 0) {
-        return {
-            texto: "Na lista",
-            classe: "planejado"
-        };
+function calcularProgresso(obra) {
+    const episodiosAssistidos = obra.progress?.watchedEpisodes || [];
+    const capitulosLidos = obra.progress?.readChapters || [];
+    let totalConcluido = 0;
+    let totalItens = 0;
+    if (obra.type === "ANIME") {
+        totalConcluido = episodiosAssistidos.length;
+        totalItens = Number(obra.episodes) || 0;
+    } else {
+        totalConcluido = capitulosLidos.length;
+        totalItens = Number(obra.chapters) || 0;
     }
 
-    if (obra.total > 0 && obra.assistidos >= obra.total) {
-        return {
-            texto: "Finalizado",
-            classe: "concluido"
-        };
+    let status;
+    let nomeStatus;
+
+    if (totalConcluido === 0) {
+        status = "planejado";
+        nomeStatus = "Na lista";
+    } else if (totalItens > 0 && totalConcluido >= totalItens) {
+        status = "concluido";
+        nomeStatus = "Finalizado";
+    } else {
+        status = "andamento";
+        nomeStatus = "Maratonando";
     }
+
+    const porcentagem = totalItens > 0
+        ? Math.min((totalConcluido / totalItens) * 100, 100)
+        : 0;
 
     return {
-        texto: "Maratonando",
-        classe: "andamento"
+        totalConcluido,
+        totalItens,
+        porcentagem,
+        status,
+        nomeStatus
     };
 }
 
+function escaparHTML(texto) {
+    return String(texto ?? "").replace(/[&<>"']/g, caractere => {
+        const caracteres = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        };
 
-// CRIAR O CARD DE CADA OBRA
+        return caracteres[caractere];
+    });
+}
 
 function criarCard(obra) {
-
-    const status = identificarStatus(obra);
-
-    const porcentagem = obra.total > 0
-        ? Math.min((obra.assistidos / obra.total) * 100, 100)
-        : 0;
-
-    const restante = obra.total > 0
-        ? Math.max(obra.total - obra.assistidos, 0)
-        : "Não informado";
-
-    const unidade = obra.tipo === "anime"
-        ? "episódios"
-        : "capítulos";
-
-    const nomeTipo = obra.tipo === "anime"
-        ? "Anime"
-        : "Mangá";
-
-    const classeBarra = status.classe === "concluido"
+    const progresso = calcularProgresso(obra);
+    const tipo = obra.type === "ANIME" ? "Anime" : "Mangá";
+    const progressoTexto = progresso.totalItens > 0
+        ? `${progresso.totalConcluido} / ${progresso.totalItens}`
+        : `${progresso.totalConcluido} / Não informado`;
+    const classeBarra = progresso.status === "concluido"
         ? "progresso concluido-barra"
         : "progresso";
-
     return `
-        <a href="detalhes.html?id=${obra.anilistId}&tipo=${obra.tipo}"
+        <a href="detalhes.html?id=${encodeURIComponent(obra.id)}"
             class="card-obra">
-
-            <img src="${obra.capa}"
-                alt="Capa de ${obra.titulo}">
+            <img
+                src="${escaparHTML(obra.coverImage)}"
+                alt="Capa de ${escaparHTML(obra.title)}"
+                onerror="this.src='Assets/capa_padrao.png'"
+            >
 
             <div class="informacoes">
 
-                <h2>${obra.titulo}</h2>
+                <h2>${escaparHTML(obra.title)}</h2>
 
-                <p>${nomeTipo}</p>
+                <p>${tipo}</p>
 
-                <p>${obra.genero}</p>
-
-                <span class="status ${status.classe}">
-                    ${status.texto}
+                <span class="status ${progresso.status}">
+                    ${progresso.nomeStatus}
                 </span>
 
                 <div class="progresso-texto">
-                    <span>${obra.assistidos}/${obra.total || "?"}</span>
-                    <span>${Math.round(porcentagem)}%</span>
+                    <span>Progresso</span>
+                    <span>${progressoTexto}</span>
                 </div>
 
                 <div class="barra-progresso">
-                    <div class="${classeBarra}"
-                        style="width: ${porcentagem}%">
-                    </div>
+                    <div
+                        class="${classeBarra}"
+                        style="width: ${progresso.porcentagem}%"
+                    ></div>
                 </div>
 
-                <p>
-                    Restam ${restante} ${unidade}
-                </p>
-
             </div>
-
         </a>
     `;
 }
 
-
-// EXIBIR AS OBRAS NA TELA
-
-function mostrarObras(lista) {
-
-    areaObras.innerHTML = lista
-        .map(obra => criarCard(obra))
-        .join("");
-
-    if (lista.length === 0) {
-        mensagemVazia.hidden = false;
-    } else {
-        mensagemVazia.hidden = true;
-    }
-}
-
-
-// PESQUISAR E FILTRAR AS OBRAS
-
-function filtrarObras() {
-
+function mostrarObras() {
+    const obras = buscarObras();
     const pesquisa = campoPesquisa.value.toLowerCase().trim();
-
     const statusSelecionado = filtroStatus.value;
     const tipoSelecionado = filtroTipo.value;
-
-    const resultado = obras.filter(obra => {
-
-        const nomeCorresponde = obra.titulo
+    const obrasFiltradas = obras.filter(obra => {
+        const progresso = calcularProgresso(obra);
+        const correspondeNome = obra.title
             .toLowerCase()
             .includes(pesquisa);
-
-        const status = identificarStatus(obra);
-
-        const statusCorresponde =
+        const correspondeStatus =
             statusSelecionado === "todos" ||
-            status.classe === statusSelecionado;
-
-        const tipoCorresponde =
+            progresso.status === statusSelecionado;
+        const correspondeTipo =
             tipoSelecionado === "todos" ||
-            obra.tipo === tipoSelecionado;
-
-        return nomeCorresponde &&
-            statusCorresponde &&
-            tipoCorresponde;
+            obra.type.toLowerCase() === tipoSelecionado;
+        return correspondeNome &&
+            correspondeStatus &&
+            correspondeTipo;
     });
 
-    mostrarObras(resultado);
+    containerObras.innerHTML = "";
+
+    if (obrasFiltradas.length === 0) {
+        mensagemVazia.hidden = false;
+        containerObras.style.display = "none";
+        return;
+    }
+
+    mensagemVazia.hidden = true;
+    containerObras.style.display = "grid";
+    containerObras.innerHTML = obrasFiltradas
+        .map(obra => criarCard(obra))
+        .join("");
 }
 
-
-// EVENTOS DOS FILTROS
-
-campoPesquisa.addEventListener("input", filtrarObras);
-
-filtroStatus.addEventListener("change", filtrarObras);
-
-filtroTipo.addEventListener("change", filtrarObras);
-
-
-// MOSTRAR AS OBRAS AO ABRIR A PÁGINA
-
-mostrarObras(obras);
+campoPesquisa.addEventListener("input", mostrarObras);
+filtroStatus.addEventListener("change", mostrarObras);
+filtroTipo.addEventListener("change", mostrarObras);
+mostrarObras();
 

@@ -1,25 +1,114 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>
-        Detalhes
-    </title>
+
+    <title>Detalhes da obra</title>
+
     <link rel="icon" type="image/png" href="logo.png">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style_detalhes.css">
 </head>
+
 <body>
-        <main>
-        <section class="home">
-            <img src="background_site.png" id="back_page">
-            <nav>
-                <ul>
-                    <li><a href="design_base.html">home</a></li>
-                    <li><a href="design_base.html#tutorial">Tutorial</a></li>
-                    <li><a href="lista.html" target="_blank">Lista</a></li>
-                </ul>
-            </nav>
+    <main>
+
+        <section class="detalhes">
+
+            <img src="Assets/background2.png" id="back_page">
+
+            <div class="voltar">
+                <a href="explorar.html"> Voltar </a>
+            </div>
+
+            <section class="info_obra" id="info_obra"><!--javascript-->
+
+                <div class="Capa">
+                    <img id="capa" src="">
+                </div>
+
+                <div class="dados_obra"> <!--javascript-->
+                    <h1 id="titulo"></h1>
+                    <span class="status" id="status"></span>
+                    <p>
+                        Tipo:
+                        <span id="tipo"></span>
+                    </p>
+
+                    <p>
+                        Gênero:
+                        <span id="generos"></span>
+                    </p>
+
+                    <p>
+                        Ano de lançamento:
+                        <span id="ano"></span>
+                    </p>
+
+                    <p>
+                        Progresso:
+                        <span id="progresso"></span>
+                    </p>
+                </div>
+
+            </section>
+
+            <section class="sinopse"><!--javascript-->
+                <h2>Sinopse</h2>
+                <p id="sinopse"></p>
+            </section>
+
+            <section class="temporadas" id="temporadas" hidden>
+                <h2>Temporadas</h2>
+                <div class="botoes_temp" id="botoes_temp"></div> <!-- JavaScript -->
+            </section>
+
+            <section class="episodios">
+                <h2 id="progresso">Episódios assistidos</h2>
+                <div class="lista_ep">
+                    <button class="seta" id="anterior">‹</button>
+                        <div class="botoes_ep" id="lista_ep"></div> <!--JavaScript-->
+                    <button class="seta" id="proximo">›</button>
+                </div>
+                <p id="contador_ep"></p>
+                <button id="salvar-progresso">
+                    Salvar episódios assistidos
+                </button>
+            </section>
+
+            <section class="adicionar">
+                <button id="adicionar-lista">
+                    + Adicionar à minha lista
+                </button>
+            </section>
+
         </section>
+
+    </main>
+
+    <div class="popup" id="popup" hidden><!--JavaScript-->
+        
+        <div class="popup">
+            <div class="icon">
+                ✓
+            </div>
+
+            <h2 id="popup_titulo">Obra adicionada!</h2>
+
+            <p id="popup_mensagem">
+                A obra foi adicionada com sucesso à sua lista!
+            </p>
+
+            <button id="fechar_popup">
+                Entendi
+            </button>
+        </div>
+
+    </div>
+
+    <script src="script_detalhes.js"></script>
+
 </body>
+
 </html>
