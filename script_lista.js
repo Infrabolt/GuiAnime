@@ -1,7 +1,4 @@
-
-
-// OBRAS DE EXEMPLO
-// Depois substituiremos esses dados pelos dados da API AniList.
+console.log("JavaScript conectado com sucesso!");
 
 const obras = [
     {
