@@ -1,6 +1,6 @@
 @import url(https://db.onlinewebfonts.com/c/d2c52a64cb362f280d891dd4980160e5?family=Edo);
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
-
+@import url(https://db.onlinewebfonts.com/c/f793a2c530106da61b2ded9010e1fb57?family=Edo+SZ);
 
 * {
     margin: 0;
@@ -319,7 +319,7 @@ body {
 
 #popup_titulo {
     font-size: 19px;
-    font-family: edo;
+    font-family: edo SZ;
 }
 
 #popup_mensagem {

@@ -1,4 +1,3 @@
-
 const CHAVE_STORAGE = "gaido_obras";
 const containerObras = document.getElementById("obras");
 const campoPesquisa = document.getElementById("pesquisa");
@@ -75,7 +74,7 @@ function criarCard(obra) {
         ? "progresso concluido-barra"
         : "progresso";
     return `
-        <a href="detalhes.html?id=${encodeURIComponent(obra.id)}"
+        <a href="detalhes.html?id=${encodeURIComponent(obra.id)}&tipo=${obra.type}"
             class="card-obra">
             <img
                 src="${escaparHTML(obra.coverImage)}"
