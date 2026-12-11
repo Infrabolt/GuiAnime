@@ -1,4 +1,4 @@
-#**Gaidö (ガイド)** 
+##**Gaidö (ガイド)** 
 
 **Guia de Animes & Mangás**
 
