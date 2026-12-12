@@ -38,7 +38,7 @@ main {
 #back_page {
     position: absolute;
     width: 100%;
-    height: 115%;
+    height: 125%;
     background-size: cover;
     object-fit: cover;
     object-position: center;
