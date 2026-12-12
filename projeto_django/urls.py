@@ -17,11 +17,14 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 from app import views
+from app import api_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', views.main_view, name='design_base'),
     path('detalhes/', views.detail, name='detalhes'),
     path('explorar/', views.explore, name='explorar'),
-    path('lista/', views.lista, name='lista')
+    path('lista/', views.lista, name='lista'),
+    path("api/minha-lista/", api_views.api_minha_lista, name="api_minha_lista"),
+    path("api/minha-lista/progresso/", api_views.api_progresso, name="api_progresso")
 ]

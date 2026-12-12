@@ -155,8 +155,7 @@ nav a:hover {
     width: 85%;
     max-width: 1400px;
     justify-self: center;
-    margin-top: 0%;
-    margin-top: -400px;
+    margin-top: -300px;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 20px;

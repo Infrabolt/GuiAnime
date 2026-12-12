@@ -1,4 +1,5 @@
 const API_URL = "https://graphql.anilist.co";
+
 const capa = document.getElementById("capa");
 const titulo = document.getElementById("titulo");
 const status = document.getElementById("status");
@@ -20,6 +21,12 @@ const popup = document.getElementById("popup");
 const popupTitulo = document.getElementById("popup_titulo");
 const popupMensagem = document.getElementById("popup_mensagem");
 const fecharPopup = document.getElementById("fechar_popup");
+
+// O template Django fornece estas URLs por data attributes.
+const integracaoDjango = document.getElementById("integracao-django");
+const URL_API_LISTA = integracaoDjango?.dataset.apiListaUrl;
+const URL_API_PROGRESSO = integracaoDjango?.dataset.apiProgressoUrl;
+
 const parametros = new URLSearchParams(window.location.search);
 const idObra = Number(parametros.get("id"));
 const tipoObra = (parametros.get("tipo") || "ANIME").toUpperCase();
@@ -29,27 +36,114 @@ let listaTemporadas = [];
 let temporadaSelecionada = 0;
 let episodiosSelecionados = new Set();
 let paginaAtual = 0;
-
+let filaProgresso = Promise.resolve();
 const ITENS_POR_PAGINA = 6;
 
-
-function obterLista() {
-    return JSON.parse(localStorage.getItem("minhasObras")) || [];
+function obterCookie(nome) {
+    const cookies = document.cookie ? document.cookie.split(";") : [];
+    for (const cookie of cookies) {
+        const item = cookie.trim();
+        if (item.startsWith(`${nome}=`)) {
+            return decodeURIComponent(item.substring(nome.length + 1));
+        }
+    }
+    return null;
 }
 
-function salvarLista(lista) {
-    localStorage.setItem("minhasObras", JSON.stringify(lista));
+async function requisicaoDjango(url, opcoes = {}) {
+    const metodo = (opcoes.method || "GET").toUpperCase();
+    const headers = {
+        "Accept": "application/json",
+        ...(opcoes.headers || {})
+    };
+
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(metodo)) {
+        headers["Content-Type"] = "application/json";
+        const csrfToken = obterCookie("csrftoken");
+        if (csrfToken) headers["X-CSRFToken"] = csrfToken;
+    }
+
+    const resposta = await fetch(url, {
+        ...opcoes,
+        method: metodo,
+        headers,
+        credentials: "same-origin"
+    });
+
+    let dados = {};
+    try {
+        dados = await resposta.json();
+    } catch {
+        dados = {};
+    }
+
+    if (resposta.status === 403) {
+        const erro = new Error(
+            "O Django recusou a requisição (CSRF). Atualize a página e tente novamente."
+        );
+        erro.status = 403;
+        throw erro;
+    }
+    if (!resposta.ok) {
+        const erro = new Error(dados.erro || "Não foi possível comunicar com o servidor.");
+        erro.status = resposta.status;
+        throw erro;
+    }
+    return dados;
 }
 
-function obterProgresso(id) {
-    const dados = JSON.parse(localStorage.getItem("progressoObras")) || {};
-    return dados[id] || [];
+function montarUrlProgresso(id, tipoMedia) {
+    const url = new URL(URL_API_PROGRESSO, window.location.origin);
+    url.searchParams.set("id", id);
+    url.searchParams.set("tipo", tipoMedia);
+    return url.toString();
 }
 
-function guardarProgresso(id, valores) {
-    const dados = JSON.parse(localStorage.getItem("progressoObras")) || {};
-    dados[id] = valores;
-    localStorage.setItem("progressoObras", JSON.stringify(dados));
+function dadosDaObraParaDjango(obra) {
+    const total = ehManga(obra) ? obra.chapters : obra.episodes;
+    return {
+        id: obra.id,
+        type: obra.type,
+        title: obterTitulo(obra),
+        coverImage: obra.coverImage?.extraLarge || obra.coverImage?.large || "",
+        genres: obra.genres || [],
+        total_items: total || null,
+        year: obra.seasonYear || obra.startDate?.year || null
+    };
+}
+
+async function carregarProgresso(id, tipoMedia) {
+    try {
+        const dados = await requisicaoDjango(
+            montarUrlProgresso(id, tipoMedia),
+            { method: "GET" }
+        );
+        return new Set(dados.itens || []);
+    } catch (erro) {
+        throw erro;
+    }
+}
+
+function enfileirarSalvamento(operacao) {
+    // Mantém a ordem dos cliques e evita gravações concorrentes no SQLite.
+    const proxima = filaProgresso.catch(() => {}).then(operacao);
+    filaProgresso = proxima;
+    return proxima;
+}
+
+function sincronizarItemComDjango(numero, marcado) {
+    if (!obraAtual) return Promise.resolve();
+    const payload = {
+        ...dadosDaObraParaDjango(obraAtual),
+        number: numero,
+        watched: marcado
+    };
+
+    // POST altera somente o item clicado; a fila preserva a ordem das mudanças.
+    return enfileirarSalvamento(() => requisicaoDjango(URL_API_PROGRESSO, {
+        method: "POST",
+        body: JSON.stringify(payload)
+    }));
 }
 
 async function consultarAniList(query, variables = {}) {
@@ -59,22 +153,15 @@ async function consultarAniList(query, variables = {}) {
             "Content-Type": "application/json",
             "Accept": "application/json"
         },
-        body: JSON.stringify({
-            query,
-            variables
-        })
+        body: JSON.stringify({ query, variables })
     });
 
-    if (!resposta.ok) {
-        throw new Error("Não foi possível consultar a AniList.");
-    }
-
     const resultado = await resposta.json();
-
-    if (resultado.errors) {
-        throw new Error(resultado.errors[0].message);
+    if (!resposta.ok || resultado.errors) {
+        throw new Error(
+            resultado.errors?.[0]?.message || "Não foi possível consultar o AniList."
+        );
     }
-
     return resultado.data;
 }
 
@@ -85,23 +172,14 @@ async function buscarObra(id) {
                 id
                 type
                 format
-                title {
-                    romaji
-                    english
-                    native
-                }
-                coverImage {
-                    large
-                    extraLarge
-                }
+                title { romaji english native }
+                coverImage { large extraLarge }
                 genres
                 episodes
                 chapters
                 status
                 seasonYear
-                startDate {
-                    year
-                }
+                startDate { year }
                 description
                 relations {
                     edges {
@@ -110,20 +188,12 @@ async function buscarObra(id) {
                             id
                             type
                             format
-                            title {
-                                romaji
-                                english
-                                native
-                            }
-                            coverImage {
-                                large
-                            }
+                            title { romaji english native }
+                            coverImage { large }
                             episodes
                             chapters
                             seasonYear
-                            startDate {
-                                year
-                            }
+                            startDate { year }
                         }
                     }
                 }
@@ -132,22 +202,14 @@ async function buscarObra(id) {
     `;
 
     const dados = await consultarAniList(query, { id });
-
-    if (!dados.Media) {
-        throw new Error("Obra não encontrada.");
-    }
+    if (!dados.Media) throw new Error("Obra não encontrada no AniList.");
     return dados.Media;
 }
 
 function obterTitulo(obra) {
-    if (!obra || !obra.title) {
-        return "Título não informado";
-    }
-
-    return obra.title.english ||
-        obra.title.romaji ||
-        obra.title.native ||
-        "Título não informado";
+    if (!obra?.title) return "Título não informado";
+    return obra.title.english || obra.title.romaji ||
+        obra.title.native || "Título não informado";
 }
 
 function formatarStatus(valor) {
@@ -162,41 +224,33 @@ function formatarStatus(valor) {
 }
 
 function ehManga(obra) {
-    return obra.type === "MANGA";
+    return obra?.type === "MANGA";
 }
 
 function mostrarInformacoes(obra) {
     obraAtual = obra;
-    capa.src =
-        obra.coverImage.extraLarge ||
-        obra.coverImage.large ||
-        "";
+    capa.src = obra.coverImage?.extraLarge || obra.coverImage?.large || "";
     capa.alt = obterTitulo(obra);
     titulo.textContent = obterTitulo(obra);
     status.textContent = formatarStatus(obra.status);
     tipo.textContent = ehManga(obra) ? "Mangá" : "Anime";
-    generos.textContent = obra.genres.length
+    generos.textContent = obra.genres?.length
         ? obra.genres.join(" / ")
         : "Não informado";
-    ano.textContent =
-        obra.seasonYear ||
-        obra.startDate.year ||
-        "Não informado";
+    ano.textContent = obra.seasonYear || obra.startDate?.year || "Não informado";
     sinopse.textContent = obra.description
         ? obra.description.replace(/<[^>]*>/g, "")
         : "Sinopse não disponível.";
 
     atualizarProgressoTexto();
-    if (ehManga(obra)) {
-        tituloProgresso.textContent = "Capítulos lidos";
-    } else {
-        tituloProgresso.textContent = "Episódios assistidos";
-    }
+    tituloProgresso.textContent = ehManga(obra)
+        ? "Capítulos lidos"
+        : "Episódios assistidos";
 }
 
 function obterTemporadas(obra) {
     const relacionadas = [];
-    if (obra.relations && obra.relations.edges) {
+    if (obra.relations?.edges) {
         obra.relations.edges.forEach(edge => {
             const relacionada = edge.node;
             const relacao = edge.relationType;
@@ -211,13 +265,10 @@ function obterTemporadas(obra) {
     }
 
     const todas = [...relacionadas, obra];
-
     todas.sort((a, b) => {
         const anoA = a.seasonYear || a.startDate?.year || 9999;
         const anoB = b.seasonYear || b.startDate?.year || 9999;
-        if (anoA !== anoB) {
-            return anoA - anoB;
-        }
+        if (anoA !== anoB) return anoA - anoB;
         return a.id - b.id;
     });
     return [...new Map(todas.map(item => [item.id, item])).values()];
@@ -229,17 +280,17 @@ function mostrarTemporadas() {
         temporadas.hidden = true;
         return;
     }
+
     temporadas.hidden = false;
     listaTemporadas.forEach((obra, indice) => {
         const botao = document.createElement("button");
         botao.textContent = `${indice + 1}ª temporada`;
-        if (indice === temporadaSelecionada) {
-            botao.classList.add("ativo");
-        }
+        if (indice === temporadaSelecionada) botao.classList.add("ativo");
+
         botao.addEventListener("click", async () => {
             temporadaSelecionada = indice;
             document.querySelectorAll(".botoes_temp button")
-                .forEach(b => b.classList.remove("ativo"));
+                .forEach(item => item.classList.remove("ativo"));
             botao.classList.add("ativo");
             await selecionarTemporada(obra.id);
         });
@@ -250,69 +301,87 @@ function mostrarTemporadas() {
 async function selecionarTemporada(id) {
     try {
         obraAtual = await buscarObra(id);
-        episodiosSelecionados = new Set(obterProgresso(id));
+        episodiosSelecionados = await carregarProgresso(obraAtual.id, obraAtual.type);
         mostrarInformacoes(obraAtual);
         paginaAtual = 0;
         mostrarEpisodios();
     } catch (erro) {
-        console.error(erro);
+        console.error("Erro ao selecionar temporada:", erro);
+        mostrarPopup("Não foi possível carregar o progresso", erro.message);
     }
 }
 
 function atualizarProgressoTexto() {
     if (!obraAtual) return;
-    const total = ehManga(obraAtual)
-        ? obraAtual.chapters
-        : obraAtual.episodes;
-    const quantidade = episodiosSelecionados.size;
+    const total = ehManga(obraAtual) ? obraAtual.chapters : obraAtual.episodes;
     progressoTexto.textContent =
-        `${quantidade}/${total || "?"} ${ehManga(obraAtual) ? "capítulos" : "episódios"}`;
+        `${episodiosSelecionados.size}/${total || "?"} ` +
+        `${ehManga(obraAtual) ? "capítulos" : "episódios"}`;
 }
 
 function mostrarEpisodios() {
     listaEp.innerHTML = "";
-    const total = ehManga(obraAtual)
-        ? obraAtual.chapters
-        : obraAtual.episodes;
+    const total = ehManga(obraAtual) ? obraAtual.chapters : obraAtual.episodes;
     const inicio = paginaAtual * ITENS_POR_PAGINA + 1;
     const fim = total
         ? Math.min(inicio + ITENS_POR_PAGINA - 1, total)
         : inicio + ITENS_POR_PAGINA - 1;
+
     for (let numero = inicio; numero <= fim; numero++) {
         const botao = document.createElement("button");
         botao.textContent = numero;
-        if (episodiosSelecionados.has(numero)) {
-            botao.classList.add("ativo");
-        }
-        botao.addEventListener("click", () => {
-            if (episodiosSelecionados.has(numero)) {
-                episodiosSelecionados.delete(numero);
-            } else {
-                episodiosSelecionados.add(numero);
-            }
-            botao.classList.toggle("ativo");
+        botao.setAttribute("aria-pressed", episodiosSelecionados.has(numero) ? "true" : "false");
+        if (episodiosSelecionados.has(numero)) botao.classList.add("ativo");
+
+        botao.addEventListener("click", async () => {
+            if (botao.disabled) return;
+            const estavaMarcado = episodiosSelecionados.has(numero);
+            const novoEstado = !estavaMarcado;
+
+            if (novoEstado) episodiosSelecionados.add(numero);
+            else episodiosSelecionados.delete(numero);
+
+            botao.classList.toggle("ativo", novoEstado);
+            botao.setAttribute("aria-pressed", novoEstado ? "true" : "false");
             atualizarProgressoTexto();
             atualizarContador();
+            botao.disabled = true;
+
+            try {
+                // Cada clique é enviado imediatamente ao Django.
+                // O endpoint também cria a obra na lista, se ainda não existir.
+                await sincronizarItemComDjango(numero, novoEstado);
+            } catch (erro) {
+                // Reverte a interface se o servidor não confirmar a alteração.
+                if (estavaMarcado) episodiosSelecionados.add(numero);
+                else episodiosSelecionados.delete(numero);
+                botao.classList.toggle("ativo", estavaMarcado);
+                botao.setAttribute("aria-pressed", estavaMarcado ? "true" : "false");
+                atualizarProgressoTexto();
+                atualizarContador();
+                mostrarPopup("Não foi possível salvar", erro.message);
+            } finally {
+                botao.disabled = false;
+            }
         });
+
         listaEp.appendChild(botao);
     }
+
     atualizarContador();
     anterior.disabled = paginaAtual === 0;
-    proximo.disabled = total
-        ? fim >= total
-        : false;
+    proximo.disabled = total ? fim >= total : false;
 }
 
 function atualizarContador() {
-    const total = ehManga(obraAtual)
-        ? obraAtual.chapters
-        : obraAtual.episodes;
+    const total = ehManga(obraAtual) ? obraAtual.chapters : obraAtual.episodes;
     const inicio = paginaAtual * ITENS_POR_PAGINA + 1;
     const fim = total
         ? Math.min(inicio + ITENS_POR_PAGINA - 1, total)
         : inicio + ITENS_POR_PAGINA - 1;
     contadorEp.textContent =
-        `Exibindo ${ehManga(obraAtual) ? "capítulos" : "episódios"} ${inicio}–${fim} de ${total || "quantidade não informada"}`;
+        `Exibindo ${ehManga(obraAtual) ? "capítulos" : "episódios"} ` +
+        `${inicio}–${fim} de ${total || "quantidade não informada"}`;
 }
 
 anterior.addEventListener("click", () => {
@@ -323,62 +392,52 @@ anterior.addEventListener("click", () => {
 });
 
 proximo.addEventListener("click", () => {
-    const total = ehManga(obraAtual)
-        ? obraAtual.chapters
-        : obraAtual.episodes;
-    if (total) {
-        if ((paginaAtual + 1) * ITENS_POR_PAGINA >= total) {
-            return;
-        }
-    }
+    const total = ehManga(obraAtual) ? obraAtual.chapters : obraAtual.episodes;
+    if (total && (paginaAtual + 1) * ITENS_POR_PAGINA >= total) return;
     paginaAtual++;
     mostrarEpisodios();
 });
 
-salvarProgresso.addEventListener("click", () => {
+salvarProgresso.addEventListener("click", async () => {
     if (!obraAtual) return;
-    const valores = [...episodiosSelecionados].sort((a, b) => a - b);
-    guardarProgresso(obraAtual.id, valores);
-    atualizarProgressoTexto();
-    mostrarPopup(
-        "Progresso salvo!",
-        "Seu progresso foi atualizado com sucesso."
-    );
+    salvarProgresso.disabled = true;
+    try {
+        const payload = {
+            ...dadosDaObraParaDjango(obraAtual),
+            itens: [...episodiosSelecionados].sort((a, b) => a - b)
+        };
+        await enfileirarSalvamento(() => requisicaoDjango(URL_API_PROGRESSO, {
+            method: "PUT",
+            body: JSON.stringify(payload)
+        }));
+        atualizarProgressoTexto();
+        mostrarPopup("Progresso salvo!", "Seu progresso foi sincronizado com o banco de dados.");
+    } catch (erro) {
+        mostrarPopup("Erro ao salvar progresso", erro.message);
+    } finally {
+        salvarProgresso.disabled = false;
+    }
 });
 
-adicionarLista.addEventListener("click", () => {
+adicionarLista.addEventListener("click", async () => {
     if (!obraAtual) return;
-    const lista = obterLista();
-    const jaExiste = lista.some(item =>
-        Number(item.id) === Number(obraAtual.id)
-    );
-    if (jaExiste) {
+    adicionarLista.disabled = true;
+    try {
+        const dados = await requisicaoDjango(URL_API_LISTA, {
+            method: "POST",
+            body: JSON.stringify(dadosDaObraParaDjango(obraAtual))
+        });
         mostrarPopup(
-            "Obra já adicionada!",
-            "Essa obra já está na sua lista."
+            dados.criada ? "Obra adicionada!" : "Obra já adicionada!",
+            dados.criada
+                ? "A obra foi adicionada à sua lista pessoal."
+                : "Essa obra já estava na sua lista."
         );
-        return;
+    } catch (erro) {
+        mostrarPopup("Não foi possível adicionar", erro.message);
+    } finally {
+        adicionarLista.disabled = false;
     }
-    const novaObra = {
-        id: obraAtual.id,
-        titulo: obterTitulo(obraAtual),
-        capa: obraAtual.coverImage.large,
-        tipo: obraAtual.type === "MANGA" ? "manga" : "anime",
-        generos: obraAtual.genres,
-        status: "planejado",
-        progresso: 0,
-        total: ehManga(obraAtual)
-            ? obraAtual.chapters
-            : obraAtual.episodes,
-        ano: obraAtual.seasonYear || obraAtual.startDate?.year
-    };
-
-    lista.push(novaObra);
-    salvarLista(lista);
-    mostrarPopup(
-        "Obra adicionada!",
-        "A obra foi adicionada com sucesso à sua lista!"
-    );
 });
 
 function mostrarPopup(tituloTexto, mensagem) {
@@ -393,18 +452,26 @@ fecharPopup.addEventListener("click", () => {
 
 async function iniciarDetalhes() {
     try {
-        if (!idObra) {
+        if (!URL_API_LISTA || !URL_API_PROGRESSO) {
+            throw new Error(
+                "URLs da API do Django ausentes. Confira o elemento #integracao-django no template."
+            );
+        }
+        if (!Number.isInteger(idObra) || idObra <= 0) {
             throw new Error("ID da obra não encontrado na URL.");
         }
+        if (!["ANIME", "MANGA"].includes(tipoObra)) {
+            throw new Error("Tipo de obra inválido na URL.");
+        }
+
         obraAtual = await buscarObra(idObra);
-        if (tipoObra === "MANGA" && obraAtual.type !== "MANGA") {
-            throw new Error("A obra informada não é um mangá.");
+        if (tipoObra !== obraAtual.type) {
+            throw new Error("O tipo informado não corresponde à obra encontrada.");
         }
-        if (tipoObra === "ANIME" && obraAtual.type !== "ANIME") {
-            throw new Error("A obra informada não é um anime.");
-        }
-        episodiosSelecionados = new Set(obterProgresso(obraAtual.id));
+
+        episodiosSelecionados = await carregarProgresso(obraAtual.id, obraAtual.type);
         mostrarInformacoes(obraAtual);
+
         if (ehManga(obraAtual)) {
             temporadas.hidden = true;
         } else {
@@ -412,9 +479,7 @@ async function iniciarDetalhes() {
             temporadaSelecionada = listaTemporadas.findIndex(
                 item => item.id === obraAtual.id
             );
-            if (temporadaSelecionada < 0) {
-                temporadaSelecionada = 0;
-            }
+            if (temporadaSelecionada < 0) temporadaSelecionada = 0;
             mostrarTemporadas();
         }
         mostrarEpisodios();
@@ -424,4 +489,5 @@ async function iniciarDetalhes() {
         sinopse.textContent = erro.message;
     }
 }
+
 iniciarDetalhes();

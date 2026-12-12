@@ -57,7 +57,9 @@
                     </div>
                 </section>
 
-                <section class="obras" id="obras"></section> <!-- JavaScript -->
+                <section class="obras" id="obras"
+                         data-api-minha-lista-url="{% url 'api_minha_lista' %}"
+                         data-detalhes-url="{% url 'detalhes' %}"></section> <!-- JavaScript -->
 
                 <div class="lista_vazia" hidden>
                     <h2>Nenhuma obra encontrada</h2>

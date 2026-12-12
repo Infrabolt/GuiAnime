@@ -1,14 +1,20 @@
 from django.shortcuts import render
-# Create your views here.
+from django.views.decorators.csrf import ensure_csrf_cookie
+
 
 def main_view(request):
     return render(request, "design_base.html")
 
+
+@ensure_csrf_cookie
 def detail(request):
-    return render(request, 'detalhes.html')
+    # Gera o cookie CSRF usado pelo JavaScript nos POSTs/PUTs da API Django.
+    return render(request, "detalhes.html")
+
 
 def explore(request):
-    return render(request, 'explorar.html')
+    return render(request, "explorar.html")
+
 
 def lista(request):
-    return render(request, 'lista.html')
+    return render(request, "lista.html")
