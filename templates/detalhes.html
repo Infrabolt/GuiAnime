@@ -6,20 +6,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Detalhes da obra</title>
-
-    <link rel="icon" type="image/png" href="logo.png">
-    <link rel="stylesheet" href="style_detalhes.css">
+    {% load static %}
+    <link rel="icon" type="image/png" href="{% static 'info.png' %}">
+    <link rel="stylesheet" href="{% static 'style_detalhes.css' %}">
 </head>
 
 <body>
     <main>
 
+        <div id="integracao-django" hidden
+             data-api-lista-url="{% url 'api_minha_lista' %}"
+             data-api-progresso-url="{% url 'api_progresso' %}"></div>
+
         <section class="detalhes">
 
-            <img src="Assets/background2.png" id="back_page">
+            <img src="{% static 'background2.png' %}" id="back_page">
 
             <div class="voltar">
-                <a href="explorar.html"> Voltar </a>
+                <a href="{% url 'explorar' %}">Explorar</a>
             </div>
 
             <section class="info_obra" id="info_obra"><!--javascript-->
@@ -107,7 +111,7 @@
 
     </div>
 
-    <script src="script_detalhes.js"></script>
+    <script src="{% static 'script_detalhes.js' %}"></script>
 
 </body>
 

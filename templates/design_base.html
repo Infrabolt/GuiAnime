@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>
+            Gaido
+        </title>
+        {% load static %}
+        <link rel="icon" type="image/png" href="{% static 'logo.png' %}">
+        <link rel="stylesheet" href="{% static 'style_home.css' %}">
+    </head>
+    <body>
+        <main>
+            <section class="home">
+                <img src="{% static 'base.png' %}" id="base_img">
+                <nav>
+                    <ul>
+                        <li><a href="{% url 'design_base' %}">home</a></li>
+                        <li><a href="{% url 'design_base' %}#tutorial">Tutorial</a></li>
+                        <li><a href="{% url 'lista' %}">Lista</a></li>
+                        <li><a href="{% url 'explorar' %}">Explorar</a></li>
+                    </ul>
+                </nav>
+            </section>
+            <section class="info" id="tutorial">
+                <img src="{% static 'info.png' %}" id="info_page">
+            </section>
+            <footer>
+                <div class="rodape">
+                    <img src="{% static 'rodape.png' %}" id="final_page">
+                </div>
+            </footer>
+        </main>
+    </body>
+</html>

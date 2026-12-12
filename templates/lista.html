@@ -6,20 +6,21 @@
     <title>
         Lista
     </title>
-    <link rel="icon" type="image/png" href="logo.png">
-    <link rel="stylesheet" href="style_lista.css">
+    {% load static %}
+    <link rel="icon" type="image/png" href="{% static 'logo.png' %}">
+    <link rel="stylesheet" href="{% static 'style_lista.css' %}">
 </head>
     <body>
         <main>
             <section class="lista">
-                <img src="Assets/background_site.png" id="back_page">
+                <img src="{% static 'background_site.png' %}" id="back_page">
 
                 <nav>
                     <ul>
-                        <li><a href="design_base.html">home</a></li>
-                        <li><a href="design_base.html#tutorial">Tutorial</a></li>
-                        <li><a href="lista.html" target="_blank">Lista</a></li>
-                        <li><a href="explorar.html" target="_blank">Explorar</a></li>
+                        <li><a href="{% url 'design_base' %}">home</a></li>
+                        <li><a href="{% url 'design_base' %}#tutorial">Tutorial</a></li>
+                        <li><a href="{% url 'lista' %}">Lista</a></li>
+                        <li><a href="{% url 'explorar' %}">Explorar</a></li>
                     </ul>
                 </nav>
 
@@ -56,7 +57,9 @@
                     </div>
                 </section>
 
-                <section class="obras" id="obras"></section> <!-- JavaScript -->
+                <section class="obras" id="obras"
+                         data-api-minha-lista-url="{% url 'api_minha_lista' %}"
+                         data-detalhes-url="{% url 'detalhes' %}"></section> <!-- JavaScript -->
 
                 <div class="lista_vazia" hidden>
                     <h2>Nenhuma obra encontrada</h2>
@@ -65,6 +68,6 @@
 
             </section>
         </main>
-        <script src="script_lista.js"></script>
+        <script src="{% static 'script_lista.js' %}"></script>
     </body>
 </html>
